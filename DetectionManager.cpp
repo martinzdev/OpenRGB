@@ -1589,22 +1589,26 @@ void DetectionManager::RunHIDDetector(hid_device_info* current_hid_device, json&
             if(this_device_enabled)
             {
                 /*-----------------------------------------*\
-                | If this was a specific detector, this     |
-                | device VID/PID has at least one specific  |
-                | detector available, so ignore generic     |
-                | detectors.                                |
-                \*-----------------------------------------*/
-                if(!generic_detector)
-                {
-                    skip_generic_detectors = true;
-                }
-
-                /*-----------------------------------------*\
                 | Now compare the detector to see if it     |
                 | should run.                               |
                 \*-----------------------------------------*/
                 if(detector->compare(current_hid_device))
                 {
+                    /*-------------------------------------*\
+                    | If this was a specific detector that  |
+                    | fully matches this HID interface      |
+                    | (including usage page/usage), ignore  |
+                    | generic detectors.  Matching only the |
+                    | VID (e.g. vendor-wide PID_ANY         |
+                    | detectors) must not hide interfaces   |
+                    | such as HID LampArray (page 0x59)     |
+                    | that no specific detector handles.    |
+                    \*-------------------------------------*/
+                    if(!generic_detector)
+                    {
+                        skip_generic_detectors = true;
+                    }
+
                     detection_string = detector->name.c_str();
 
                     SignalUpdate(DETECTIONMANAGER_UPDATE_REASON_DETECTION_PROGRESS_CHANGED);
@@ -1705,22 +1709,26 @@ void DetectionManager::RunHIDWrappedDetector(const hidapi_wrapper* wrapper, hid_
             if(this_device_enabled)
             {
                 /*-----------------------------------------*\
-                | If this was a specific detector, this     |
-                | device VID/PID has at least one specific  |
-                | detector available, so ignore generic     |
-                | detectors.                                |
-                \*-----------------------------------------*/
-                if(!generic_detector)
-                {
-                    skip_generic_detectors = true;
-                }
-
-                /*-----------------------------------------*\
                 | Now compare the detector to see if it     |
                 | should run.                               |
                 \*-----------------------------------------*/
                 if(detector->compare(current_hid_device))
                 {
+                    /*-------------------------------------*\
+                    | If this was a specific detector that  |
+                    | fully matches this HID interface      |
+                    | (including usage page/usage), ignore  |
+                    | generic detectors.  Matching only the |
+                    | VID (e.g. vendor-wide PID_ANY         |
+                    | detectors) must not hide interfaces   |
+                    | such as HID LampArray (page 0x59)     |
+                    | that no specific detector handles.    |
+                    \*-------------------------------------*/
+                    if(!generic_detector)
+                    {
+                        skip_generic_detectors = true;
+                    }
+
                     detection_string = detector->name.c_str();
 
                     SignalUpdate(DETECTIONMANAGER_UPDATE_REASON_DETECTION_PROGRESS_CHANGED);
